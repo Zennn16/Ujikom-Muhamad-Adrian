@@ -28,21 +28,33 @@ class Perusahaan {
 
     // Tambah data Perusahaan baru
     public function insert($id_perusahaan, $nama_perusahaan, $alamat, $no_telp, $fax) {
-        $query = "INSERT INTO perusahaan VALUES ('$id_perusahaan','$nama_perusahaan','$alamat','$no_telp','$fax')";
-        return mysqli_query($this->db, $query);
+        try {
+            $query = "INSERT INTO perusahaan VALUES ('$id_perusahaan','$nama_perusahaan','$alamat','$no_telp','$fax')";
+            return mysqli_query($this->db, $query);
+        } catch (mysqli_sql_exception $e) {
+            return false;
+        }
     }
 
     // Update data Perusahaan berdasarkan ID
     public function update($id_perusahaan, $nama_perusahaan, $alamat, $no_telp, $fax) {
-        $query = "UPDATE perusahaan
-                  SET nama_perusahaan='$nama_perusahaan', alamat='$alamat', no_telp='$no_telp', fax='$fax'
-                  WHERE id_perusahaan='$id_perusahaan'";
-        return mysqli_query($this->db, $query);
+        try {
+            $query = "UPDATE perusahaan
+                      SET nama_perusahaan='$nama_perusahaan', alamat='$alamat', no_telp='$no_telp', fax='$fax'
+                      WHERE id_perusahaan='$id_perusahaan'";
+            return mysqli_query($this->db, $query);
+        } catch (mysqli_sql_exception $e) {
+            return false;
+        }
     }
 
     // Hapus data Perusahaan berdasarkan ID
     public function delete($id_perusahaan) {
-        return mysqli_query($this->db, "DELETE FROM perusahaan WHERE id_perusahaan='$id_perusahaan'");
+        try {
+            return mysqli_query($this->db, "DELETE FROM perusahaan WHERE id_perusahaan='$id_perusahaan'");
+        } catch (mysqli_sql_exception $e) {
+            return false;
+        }
     }
 }
 ?>

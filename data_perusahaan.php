@@ -8,20 +8,37 @@ $msg = '';
 
 // PROSES TAMBAH
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['add'])) {
-    $obj->insert($_POST['id_perusahaan'], $_POST['nama_perusahaan'], $_POST['alamat'], $_POST['no_telp'], $_POST['fax']);
-    $msg = "<div class='alert alert-success alert-dismissible'>Data perusahaan berhasil ditambah! <button type='button' class='btn-close' data-bs-dismiss='alert'></button></div>";
+    if ($obj->insert($_POST['id_perusahaan'], $_POST['nama_perusahaan'], $_POST['alamat'], $_POST['no_telp'], $_POST['fax'])) {
+        $msg = "<div class='alert alert-success alert-dismissible'>Data perusahaan berhasil ditambah! <button type='button' class='btn-close' data-bs-dismiss='alert'></button></div>";
+    } else {
+        $msg = "<div class='alert alert-danger alert-dismissible'>Gagal menambah data! ID Perusahaan sudah terdaftar atau terjadi kesalahan database. <button type='button' class='btn-close' data-bs-dismiss='alert'></button></div>";
+    }
 }
 
 // PROSES UPDATE
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['update'])) {
-    $obj->update($_POST['id_perusahaan'], $_POST['nama_perusahaan'], $_POST['alamat'], $_POST['no_telp'], $_POST['fax']);
-    $msg = "<div class='alert alert-warning alert-dismissible'>Data perusahaan berhasil diupdate! <button type='button' class='btn-close' data-bs-dismiss='alert'></button></div>";
+    if ($obj->update($_POST['id_perusahaan'], $_POST['nama_perusahaan'], $_POST['alamat'], $_POST['no_telp'], $_POST['fax'])) {
+        $msg = "<div class='alert alert-warning alert-dismissible'>Data perusahaan berhasil diupdate! <button type='button' class='btn-close' data-bs-dismiss='alert'></button></div>";
+    } else {
+        $msg = "<div class='alert alert-danger alert-dismissible'>Gagal mengupdate data perusahaan! Terjadi kesalahan pada database. <button type='button' class='btn-close' data-bs-dismiss='alert'></button></div>";
+    }
 }
 
 // PROSES HAPUS
 if (isset($_GET['delete'])) {
-    $obj->delete($_GET['delete']);
-    header("Location: data_perusahaan.php"); exit;
+    if ($obj->delete($_GET['delete'])) {
+        header("Location: data_perusahaan.php?status=deleted"); exit;
+    } else {
+        header("Location: data_perusahaan.php?error=delete_failed"); exit;
+    }
+}
+
+// Cek status dari parameter URL untuk delete
+if (isset($_GET['status']) && $_GET['status'] == 'deleted') {
+    $msg = "<div class='alert alert-success alert-dismissible'>Data perusahaan berhasil dihapus! <button type='button' class='btn-close' data-bs-dismiss='alert'></button></div>";
+}
+if (isset($_GET['error']) && $_GET['error'] == 'delete_failed') {
+    $msg = "<div class='alert alert-danger alert-dismissible'>Gagal menghapus data! Data perusahaan ini sedang digunakan di tabel transaksi/faktur. <button type='button' class='btn-close' data-bs-dismiss='alert'></button></div>";
 }
 
 // Ambil semua data untuk ditampilkan di tabel
